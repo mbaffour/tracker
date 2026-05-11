@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHAT I'M DOING</title>
+  <style>
+    :root {
+      --bg-base:    #0d0d0b;
+      --bg-surface: #141412;
+      --bg-raised:  #1c1c19;
+      --bg-active:  #252520;
+      --border:     #2e2e28;
+      --border-mid: #3a3a34;
+      --accent:     #c8a84b;
+      --accent-dim: rgba(200, 168, 75, 0.12);
+      --accent-muted: rgba(200, 168, 75, 0.45);
+      --text-primary: #f2ede4;
+      --text-secondary: #8c8a82;
+      --text-muted:    #55534e;
+      --red:    #c0392b;
+      --red-dim: rgba(192, 57, 43, 0.12);
+      --green:  #27a96c;
+      --green-dim: rgba(39, 169, 108, 0.12);
+      --font: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      --radius-btn: 5px;
+      --radius-card: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      font-size: 13px;
+    }
+
+    /* ── TOPBAR ── */
+    #topbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: 54px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; padding: 0 20px;
+      z-index: 100; gap: 16px;
+    }
+    #topbar h1 {
+      font-size: 13px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    #topbar .clock {
+      margin-left: auto;
+      color: var(--text-secondary);
+      letter-spacing: 0.06em;
+      font-size: 12px;
+    }
+    #topbar .date-str {
+      color: var(--text-muted);
+      font-size: 11px; letter-spacing: 0.04em;
+    }
+
+    /* ── LAYOUT ── */
+    #layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      grid-template-rows: 1fr;
+      height: 100vh;
+      padding-top: 54px;
+    }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 0;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 20px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      text-transform: uppercase; letter-spacing: 0.07em; font-size: 11px;
+      border-left: 2px solid transparent;
+      transition: color 0.15s, background 0.15s;
+    }
+    .nav-item:hover { color: var(--text-primary); background: var(--bg-raised); }
+    .nav-item.active {
+      color: var(--accent);
+      background: var(--accent-dim);
+      border-left-color: var(--accent);
+    }
+    .nav-icon { font-size: 14px; }
+    .nav-badge {
+      margin-left: auto;
+      background: var(--bg-active);
+      border: 1px solid var(--border-mid);
+      color: var(--text-secondary);
+      font-size: 10px; padding: 1px 6px;
+      border-radius: 3px;
+    }
+    .nav-badge.accent { background: var(--accent-dim); border-color: var(--accent-muted); color: var(--accent); }
+
+    .sidebar-section-label {
+      padding: 16px 20px 6px;
+      font-size: 10px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--text-muted);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .sidebar-section-label::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ── MAIN ── */
+    #main {
+      overflow-y: auto;
+      padding: 28px;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 24px;
+    }
+    .page-header h2 {
+      font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--text-secondary);
+    }
+    .page-header h2 span { color: var(--text-primary); }
+    .page-header .actions { margin-left: auto; display: flex; gap: 8px; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      font-family: var(--font);
+      font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 7px 14px; border-radius: var(--radius-btn);
+      border: 1px solid; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-primary {
+      background: var(--accent); border-color: var(--accent);
+      color: var(--bg-base); font-weight: 700;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-secondary {
+      background: transparent; border-color: var(--border-mid);
+      color: var(--text-secondary);
+    }
+    .btn-secondary:hover { border-color: var(--accent-muted); color: var(--accent); }
+    .btn-danger {
+      background: transparent; border-color: var(--red);
+      color: var(--red);
+    }
+    .btn-danger:hover { background: var(--red-dim); }
+    .btn-sm { padding: 4px 10px; font-size: 10px; }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 10px; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--text-muted);
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ── NOW SECTION ── */
+    #now-text {
+      width: 100%; background: var(--bg-raised);
+      border: 1px solid var(--border);
+      color: var(--text-primary); font-family: var(--font);
+      font-size: 15px; padding: 16px;
+      border-radius: var(--radius-btn);
+      outline: none; resize: none; min-height: 80px;
+      letter-spacing: 0.02em;
+    }
+    #now-text:focus { border-color: var(--accent-muted); }
+    #now-text::placeholder { color: var(--text-muted); }
+    .now-meta {
+      display: flex; justify-content: space-between;
+      margin-top: 8px; font-size: 11px;
+      color: var(--text-muted); letter-spacing: 0.04em;
+    }
+
+    /* ── TASKS ── */
+    .task-input-row {
+      display: flex; gap: 8px; margin-bottom: 16px;
+    }
+    .task-input-row input, .task-input-row select {
+      font-family: var(--font); font-size: 12px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 8px 12px; border-radius: var(--radius-btn);
+      outline: none;
+    }
+    .task-input-row input { flex: 1; }
+    .task-input-row input:focus,
+    .task-input-row select:focus { border-color: var(--accent-muted); }
+    .task-input-row select option { background: var(--bg-raised); }
+
+    .task-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .task-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-btn);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .task-item:hover { border-color: var(--border-mid); }
+    .task-item.done {
+      opacity: 0.5;
+    }
+    .task-item.done .task-label { text-decoration: line-through; }
+
+    .task-check {
+      width: 16px; height: 16px; flex-shrink: 0;
+      border: 1px solid var(--border-mid);
+      border-radius: 3px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s; color: transparent; font-size: 10px;
+    }
+    .task-check:hover { border-color: var(--accent-muted); color: var(--accent-muted); }
+    .task-item.done .task-check {
+      background: var(--accent-dim); border-color: var(--accent-muted); color: var(--accent);
+    }
+
+    .task-label { flex: 1; font-size: 12px; letter-spacing: 0.02em; }
+
+    .task-priority {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 2px 7px; border-radius: 3px;
+    }
+    .priority-high { background: var(--red-dim); color: var(--red); border: 1px solid rgba(192,57,43,0.3); }
+    .priority-med  { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-muted); }
+    .priority-low  { background: var(--bg-active); color: var(--text-muted); border: 1px solid var(--border); }
+
+    .task-del {
+      background: none; border: none; color: var(--text-muted);
+      cursor: pointer; font-size: 14px; line-height: 1;
+      transition: color 0.15s; padding: 2px 4px;
+    }
+    .task-del:hover { color: var(--red); }
+
+    /* ── FILTER TABS ── */
+    .filter-tabs {
+      display: flex; gap: 4px; margin-bottom: 16px;
+    }
+    .filter-tab {
+      font-family: var(--font); font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.07em;
+      padding: 5px 12px; border-radius: var(--radius-btn);
+      border: 1px solid var(--border);
+      background: transparent; color: var(--text-secondary);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .filter-tab.active { background: var(--accent-dim); border-color: var(--accent-muted); color: var(--accent); }
+    .filter-tab:hover:not(.active) { border-color: var(--border-mid); color: var(--text-primary); }
+
+    /* ── LOG ── */
+    .log-input-row {
+      display: flex; gap: 8px; margin-bottom: 16px;
+    }
+    .log-input-row input {
+      flex: 1; font-family: var(--font); font-size: 12px;
+      background: var(--bg-raised); border: 1px solid var(--border);
+      color: var(--text-primary); padding: 8px 12px;
+      border-radius: var(--radius-btn); outline: none;
+    }
+    .log-input-row input:focus { border-color: var(--accent-muted); }
+
+    .log-list { display: flex; flex-direction: column; gap: 4px; }
+    .log-entry {
+      display: flex; gap: 12px; align-items: baseline;
+      padding: 8px 14px; background: var(--bg-raised);
+      border: 1px solid var(--border); border-radius: var(--radius-btn);
+    }
+    .log-time {
+      font-size: 10px; color: var(--accent); letter-spacing: 0.06em;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .log-day {
+      font-size: 10px; color: var(--text-muted); white-space: nowrap; flex-shrink: 0;
+    }
+    .log-msg { font-size: 12px; letter-spacing: 0.02em; flex: 1; }
+    .log-del {
+      background: none; border: none; color: var(--text-muted);
+      cursor: pointer; font-size: 14px; padding: 0 2px;
+      transition: color 0.15s;
+    }
+    .log-del:hover { color: var(--red); }
+
+    /* ── STATS ── */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--bg-raised); border: 1px solid var(--border);
+      border-radius: var(--radius-card); padding: 16px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 28px; letter-spacing: -0.02em; color: var(--accent);
+      display: block;
+    }
+    .stat-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--text-muted); margin-top: 4px; display: block;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty {
+      text-align: center; padding: 32px;
+      color: var(--text-muted); font-size: 11px;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 2px; }
+
+    /* ── MOBILE ── */
+    #hamburger {
+      display: none; background: none; border: none;
+      color: var(--text-primary); font-size: 20px; cursor: pointer;
+    }
+    #sidebar-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6); z-index: 90;
+    }
+
+    @media (max-width: 700px) {
+      #layout { grid-template-columns: 1fr; }
+      #sidebar {
+        position: fixed; top: 54px; left: 0; bottom: 0;
+        width: 260px; z-index: 95;
+        transform: translateX(-100%);
+        transition: transform 0.2s;
+      }
+      #sidebar.open { transform: translateX(0); }
+      #sidebar-overlay.open { display: block; }
+      #hamburger { display: block; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      #main { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="topbar">
+  <button id="hamburger" onclick="toggleSidebar()">☰</button>
+  <h1>⬡ What I'm Doing</h1>
+  <div class="clock" id="clock">--:--:--</div>
+  <div class="date-str" id="date-str"></div>
+</div>
+
+<div id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<div id="layout">
+  <nav id="sidebar">
+    <div class="sidebar-section-label">Focus</div>
+    <div class="nav-item active" data-page="now" onclick="goTo('now',this)">
+      <span class="nav-icon">◉</span> Now
+    </div>
+
+    <div class="sidebar-section-label">Work</div>
+    <div class="nav-item" data-page="tasks" onclick="goTo('tasks',this)">
+      <span class="nav-icon">✦</span> Tasks
+      <span class="nav-badge accent" id="badge-open">0</span>
+    </div>
+    <div class="nav-item" data-page="log" onclick="goTo('log',this)">
+      <span class="nav-icon">≡</span> Activity Log
+      <span class="nav-badge" id="badge-log">0</span>
+    </div>
+
+    <div class="sidebar-section-label">Overview</div>
+    <div class="nav-item" data-page="stats" onclick="goTo('stats',this)">
+      <span class="nav-icon">◈</span> Stats
+    </div>
+  </nav>
+
+  <main id="main">
+
+    <!-- ── NOW ── -->
+    <div class="page active" id="page-now">
+      <div class="page-header">
+        <h2>Focus — <span>Right Now</span></h2>
+      </div>
+
+      <div class="card">
+        <div class="card-title">What am I doing right now?</div>
+        <textarea id="now-text" placeholder="Describe what you're focused on…" oninput="saveNow()"></textarea>
+        <div class="now-meta">
+          <span id="now-saved">Not saved yet</span>
+          <button class="btn btn-primary btn-sm" onclick="logNow()">Log to Activity ↓</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Top tasks</div>
+        <div class="task-list" id="now-task-list"></div>
+        <div class="empty" id="now-empty" style="display:none">No open tasks</div>
+      </div>
+    </div>
+
+    <!-- ── TASKS ── -->
+    <div class="page" id="page-tasks">
+      <div class="page-header">
+        <h2>Work — <span>Tasks</span></h2>
+        <div class="actions">
+          <button class="btn btn-danger btn-sm" onclick="clearDone()">Clear Done</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="task-input-row">
+          <input id="task-input" type="text" placeholder="Add a task…" onkeydown="if(event.key==='Enter')addTask()" />
+          <select id="task-priority">
+            <option value="high">High</option>
+            <option value="med" selected>Med</option>
+            <option value="low">Low</option>
+          </select>
+          <button class="btn btn-primary" onclick="addTask()">Add</button>
+        </div>
+
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterTasks('all',this)">All</button>
+          <button class="filter-tab" onclick="filterTasks('open',this)">Open</button>
+          <button class="filter-tab" onclick="filterTasks('done',this)">Done</button>
+        </div>
+
+        <div class="task-list" id="task-list"></div>
+        <div class="empty" id="task-empty" style="display:none">No tasks yet</div>
+      </div>
+    </div>
+
+    <!-- ── LOG ── -->
+    <div class="page" id="page-log">
+      <div class="page-header">
+        <h2>Activity — <span>Log</span></h2>
+        <div class="actions">
+          <button class="btn btn-danger btn-sm" onclick="clearLog()">Clear All</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="log-input-row">
+          <input id="log-input" type="text" placeholder="Log an activity…" onkeydown="if(event.key==='Enter')addLog()" />
+          <button class="btn btn-primary" onclick="addLog()">Log</button>
+        </div>
+        <div class="log-list" id="log-list"></div>
+        <div class="empty" id="log-empty" style="display:none">No log entries yet</div>
+      </div>
+    </div>
+
+    <!-- ── STATS ── -->
+    <div class="page" id="page-stats">
+      <div class="page-header">
+        <h2>Overview — <span>Stats</span></h2>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-value" id="s-total">0</span>
+          <span class="stat-label">Total Tasks</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="s-open">0</span>
+          <span class="stat-label">Open</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="s-done">0</span>
+          <span class="stat-label">Done</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="s-log">0</span>
+          <span class="stat-label">Log Entries</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">High priority open tasks</div>
+        <div class="task-list" id="stats-high-list"></div>
+        <div class="empty" id="stats-high-empty" style="display:none">None</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Recent activity</div>
+        <div class="log-list" id="stats-log-list"></div>
+        <div class="empty" id="stats-log-empty" style="display:none">No entries</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── DATA ──
+let data = JSON.parse(localStorage.getItem('tracker_v1') || '{"now":"","tasks":[],"log":[]}');
+
+function save() {
+  localStorage.setItem('tracker_v1', JSON.stringify(data));
+  updateBadges();
+}
+
+// ── CLOCK ──
+function tick() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toTimeString().slice(0,8);
+  document.getElementById('date-str').textContent =
+    now.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+}
+tick(); setInterval(tick, 1000);
+
+// ── NAV ──
+function goTo(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (el) el.classList.add('active');
+  if (page === 'tasks') renderTasks();
+  if (page === 'log')   renderLog();
+  if (page === 'now')   renderNowTasks();
+  if (page === 'stats') renderStats();
+  closeSidebar();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+// ── NOW ──
+document.getElementById('now-text').value = data.now || '';
+function saveNow() {
+  data.now = document.getElementById('now-text').value;
+  save();
+  document.getElementById('now-saved').textContent = 'Saved ' + new Date().toTimeString().slice(0,5);
+}
+function logNow() {
+  const txt = document.getElementById('now-text').value.trim();
+  if (!txt) return;
+  pushLog(txt);
+  renderLog();
+}
+
+function renderNowTasks() {
+  const list = document.getElementById('now-task-list');
+  const empty = document.getElementById('now-empty');
+  const open = data.tasks.filter(t => !t.done).slice(0, 5);
+  list.innerHTML = '';
+  if (!open.length) { empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  open.forEach(t => list.appendChild(buildTaskEl(t, true)));
+}
+
+// ── TASKS ──
+let taskFilter = 'all';
+
+function addTask() {
+  const inp = document.getElementById('task-input');
+  const pri = document.getElementById('task-priority').value;
+  const txt = inp.value.trim();
+  if (!txt) return;
+  data.tasks.unshift({ id: Date.now(), text: txt, priority: pri, done: false });
+  inp.value = '';
+  save(); renderTasks(); renderNowTasks();
+}
+
+function toggleTask(id) {
+  const t = data.tasks.find(t => t.id === id);
+  if (t) t.done = !t.done;
+  save(); renderTasks(); renderNowTasks();
+}
+
+function deleteTask(id) {
+  data.tasks = data.tasks.filter(t => t.id !== id);
+  save(); renderTasks(); renderNowTasks();
+}
+
+function clearDone() {
+  data.tasks = data.tasks.filter(t => !t.done);
+  save(); renderTasks(); renderNowTasks();
+}
+
+function filterTasks(f, el) {
+  taskFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderTasks();
+}
+
+function buildTaskEl(t, mini) {
+  const div = document.createElement('div');
+  div.className = 'task-item' + (t.done ? ' done' : '');
+  div.innerHTML = `
+    <div class="task-check" onclick="toggleTask(${t.id})">✓</div>
+    <span class="task-label">${esc(t.text)}</span>
+    <span class="task-priority priority-${t.priority}">${t.priority}</span>
+    ${mini ? '' : `<button class="task-del" onclick="deleteTask(${t.id})">×</button>`}
+  `;
+  return div;
+}
+
+function renderTasks() {
+  const list = document.getElementById('task-list');
+  const empty = document.getElementById('task-empty');
+  let tasks = data.tasks;
+  if (taskFilter === 'open') tasks = tasks.filter(t => !t.done);
+  if (taskFilter === 'done') tasks = tasks.filter(t => t.done);
+  list.innerHTML = '';
+  if (!tasks.length) { empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  tasks.forEach(t => list.appendChild(buildTaskEl(t, false)));
+}
+
+// ── LOG ──
+function pushLog(msg) {
+  const now = new Date();
+  data.log.unshift({
+    id: Date.now(),
+    time: now.toTimeString().slice(0,5),
+    day: now.toLocaleDateString('en-GB', {day:'numeric', month:'short'}),
+    msg
+  });
+  save();
+}
+
+function addLog() {
+  const inp = document.getElementById('log-input');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  pushLog(txt);
+  inp.value = '';
+  renderLog();
+}
+
+function deleteLog(id) {
+  data.log = data.log.filter(e => e.id !== id);
+  save(); renderLog();
+}
+
+function clearLog() {
+  if (!confirm('Clear all log entries?')) return;
+  data.log = [];
+  save(); renderLog();
+}
+
+function buildLogEl(e) {
+  const div = document.createElement('div');
+  div.className = 'log-entry';
+  div.innerHTML = `
+    <span class="log-time">${esc(e.time)}</span>
+    <span class="log-day">${esc(e.day)}</span>
+    <span class="log-msg">${esc(e.msg)}</span>
+    <button class="log-del" onclick="deleteLog(${e.id})">×</button>
+  `;
+  return div;
+}
+
+function renderLog() {
+  const list = document.getElementById('log-list');
+  const empty = document.getElementById('log-empty');
+  list.innerHTML = '';
+  if (!data.log.length) { empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  data.log.forEach(e => list.appendChild(buildLogEl(e)));
+}
+
+// ── STATS ──
+function renderStats() {
+  const open = data.tasks.filter(t => !t.done).length;
+  const done = data.tasks.filter(t =>  t.done).length;
+  document.getElementById('s-total').textContent = data.tasks.length;
+  document.getElementById('s-open').textContent  = open;
+  document.getElementById('s-done').textContent  = done;
+  document.getElementById('s-log').textContent   = data.log.length;
+
+  const highList  = document.getElementById('stats-high-list');
+  const highEmpty = document.getElementById('stats-high-empty');
+  const high = data.tasks.filter(t => !t.done && t.priority === 'high');
+  highList.innerHTML = '';
+  if (!high.length) { highEmpty.style.display = ''; }
+  else { highEmpty.style.display = 'none'; high.forEach(t => highList.appendChild(buildTaskEl(t, true))); }
+
+  const sLog  = document.getElementById('stats-log-list');
+  const sEmpty = document.getElementById('stats-log-empty');
+  sLog.innerHTML = '';
+  const recent = data.log.slice(0, 8);
+  if (!recent.length) { sEmpty.style.display = ''; }
+  else { sEmpty.style.display = 'none'; recent.forEach(e => sLog.appendChild(buildLogEl(e))); }
+}
+
+// ── BADGES ──
+function updateBadges() {
+  const open = data.tasks.filter(t => !t.done).length;
+  document.getElementById('badge-open').textContent = open;
+  document.getElementById('badge-log').textContent  = data.log.length;
+}
+
+// ── UTILS ──
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── INIT ──
+renderNowTasks();
+updateBadges();
+</script>
+</body>
+</html>
